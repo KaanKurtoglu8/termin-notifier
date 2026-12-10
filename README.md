@@ -4,7 +4,7 @@ Sends you a Telegram message when a new appointment day for
 **residence permit → issue of a residence permit** opens up within the next
 120 days on <https://www.etermin.net/qtermin-stadtheilbronn-abh?lang=en>.
 
-Runs on GitHub Actions every 30 minutes. No browser is needed: the script calls the same
+Runs on GitHub Actions every 5 minutes. No browser is needed: the script calls the same
 JSON endpoint the booking page uses (`/api/timeslots`), usually with a single request per run.
 
 Example alert:
@@ -39,16 +39,17 @@ frees up again, you're notified again.
 $env:TELEGRAM_BOT_TOKEN = "<your token>"; python termin_bot.py --chat-id
 ```
 
-It prints something like `chat id: 123456789   (@kaankurtoglu8)`. That number is your chat ID.
+It prints something like `chat id: 123456789   (@yourname)`. That number is your chat ID.
 
 ### 3. Put it on GitHub
 
-Push this folder to a new GitHub repository, public or private.
+Push this folder to a new **public** GitHub repository.
 
-The workflow runs every 30 minutes (`4-59/30 * * * *` in `.github/workflows/check-termin.yml`).
-That's about 1,440 runs a month. Every run counts as at least 1 Actions minute, so it fits in
-the 2,000 free minutes a private repo gets each month. On a public repo Actions minutes are
-free, so you could go down to every 10 minutes (`4-59/10 * * * *`).
+The workflow runs every 5 minutes (`2-59/5 * * * *` in `.github/workflows/check-termin.yml`),
+the shortest interval GitHub allows. On a public repo Actions minutes are free, so this costs
+nothing. On a **private** repo every run counts as at least 1 minute and the free plan has
+2,000 minutes a month, so there change the cron to `4-59/30 * * * *` (every 30 minutes,
+about 1,440 minutes a month).
 
 The token and chat ID live in encrypted secrets, so they're never visible, even in a public repo.
 
@@ -82,7 +83,8 @@ $env:WINDOW_DAYS = "200"; python termin_bot.py --dry-run   # preview what an ale
 ## Good to know
 
 - **Timing:** GitHub doesn't guarantee schedule times. Runs are often a few minutes late,
-  and during busy periods some are skipped.
+  and during busy periods some are skipped, so with a 5-minute schedule the real gap
+  between checks is often 5–15 minutes.
 - **State:** `state.json` stores the days seen on the last check. The workflow commits it
   only when it changes. These commits also keep the repo "active": GitHub pauses
   scheduled workflows in public repos after 60 days without activity. If that ever happens,

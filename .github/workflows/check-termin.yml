@@ -2,10 +2,11 @@ name: Check Heilbronn ABH Termin
 
 on:
   schedule:
-    # Every 30 minutes (minute 4 and 34). Off the full hour because GitHub
-    # delays or drops scheduled runs most often at :00.
-    # ~1,440 runs/month, which fits the free 2,000 Actions minutes of a private repo.
-    - cron: "4-59/30 * * * *"
+    # Every 5 minutes (minute 2, 7, 12, ...), GitHub's shortest allowed interval.
+    # Off the full hour because GitHub delays or drops scheduled runs most often at :00.
+    # Free on a public repo. A private repo would need "4-59/30 * * * *" to stay
+    # inside the free 2,000 Actions minutes/month.
+    - cron: "2-59/5 * * * *"
   workflow_dispatch: # "Run workflow" button: always sends the current status to Telegram
 
 permissions:
