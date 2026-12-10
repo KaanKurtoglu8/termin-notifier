@@ -1,0 +1,41 @@
+name: Check Heilbronn ABH Termin
+
+on:
+  schedule:
+    # Every 30 minutes (minute 4 and 34). Off the full hour because GitHub
+    # delays or drops scheduled runs most often at :00.
+    # ~1,440 runs/month, which fits the free 2,000 Actions minutes of a private repo.
+    - cron: "4-59/30 * * * *"
+  workflow_dispatch: # "Run workflow" button: always sends the current status to Telegram
+
+permissions:
+  contents: write # to commit state.json
+
+concurrency:
+  group: check-termin
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for appointments
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WINDOW_DAYS: ${{ vars.WINDOW_DAYS }}
+        run: python3 termin_bot.py ${{ github.event_name == 'workflow_dispatch' && '--status' || '' }}
+
+      - name: Save state
+        run: |
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state.json
+            git commit -m "Update termin state"
+            git pull --rebase
+            git push
+          fi
