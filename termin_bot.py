@@ -36,7 +36,8 @@ WEBID = "qtermin-stadtheilbronn-abh"
 SERVICE_ID = 144511  # residence permit > issue of a residence permit
 SERVICE_NAME = "Issue of a residence permit"
 DURATION_MIN = 20
-BOOKING_URL = f"https://www.etermin.net/{WEBID}?lang=en"
+# servicegroupid opens the page with only the "residence permit" group shown.
+BOOKING_URL = f"https://www.etermin.net/{WEBID}?lang=en&servicegroupid=63091"
 API_URL = "https://www.etermin.net/api/timeslots"
 
 WINDOW_DAYS = int(os.environ.get("WINDOW_DAYS") or 120)
@@ -212,7 +213,13 @@ def build_message(today: date, cutoff: date, in_window: list[date], new_days: se
         shown = [f"{d:%d.%m}" + (" 🆕" if d in new_days else "") for d in others[:15]]
         more = f" +{len(others) - 15} more" if len(others) > 15 else ""
         lines.append(f"Other days within {WINDOW_DAYS} days: " + ", ".join(shown) + more)
-    lines += ["", f'👉 <a href="{BOOKING_URL}">Book now</a>']
+    lines += [
+        "",
+        f'👉 <b><a href="{BOOKING_URL}">OPEN BOOKING PAGE</a></b>',
+        "Tick “issue of a residence permit” → set 1 → Continue to appointment selection",
+        "",
+        BOOKING_URL,
+    ]
     return "\n".join(lines)
 
 
