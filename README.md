@@ -70,6 +70,23 @@ Repo → **Actions → Check Heilbronn ABH Termin → Run workflow**. A manual r
 current status, for example "no slot within 120 days, earliest: Wed 23.06.2027", so you know
 it works. After that it runs on its own.
 
+### 6. Reliable timing with cron-job.org (recommended)
+
+GitHub often skips scheduled runs. A free cron-job.org job that starts the workflow
+through the API is far more reliable:
+
+1. Create a fine-grained token at <https://github.com/settings/personal-access-tokens/new>:
+   only this repository, permission **Actions: Read and write**.
+2. At <https://cron-job.org>, create a job:
+   - URL: `https://api.github.com/repos/OWNER/REPO/actions/workflows/check-termin.yml/dispatches`
+   - Schedule: every 5 minutes
+   - Advanced → Request method: **POST**
+   - Headers: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`
+   - Request body: `{"ref":"main"}`
+
+A successful call returns HTTP 204. Manual runs from the Actions tab send a status
+message only if you tick **send_status**.
+
 ## Running locally
 
 ```powershell
