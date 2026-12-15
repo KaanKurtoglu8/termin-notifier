@@ -7,7 +7,14 @@ on:
     # Free on a public repo. A private repo would need "4-59/30 * * * *" to stay
     # inside the free 2,000 Actions minutes/month.
     - cron: "2-59/5 * * * *"
-  workflow_dispatch: # "Run workflow" button: always sends the current status to Telegram
+  # "Run workflow" button, and the external trigger (cron-job.org) via the API.
+  # Only sends the current status when send_status is ticked/true.
+  workflow_dispatch:
+    inputs:
+      send_status:
+        description: "Send the current status to Telegram even if nothing is new"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # to commit state.json
@@ -28,7 +35,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           WINDOW_DAYS: ${{ vars.WINDOW_DAYS }}
-        run: python3 termin_bot.py ${{ github.event_name == 'workflow_dispatch' && '--status' || '' }}
+        run: python3 termin_bot.py ${{ inputs.send_status && '--status' || '' }}
 
       - name: Save state
         run: |
