@@ -21,6 +21,7 @@ Environment:
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import os
 import sys
@@ -215,10 +216,10 @@ def build_message(today: date, cutoff: date, in_window: list[date], new_days: se
         lines.append(f"Other days within {WINDOW_DAYS} days: " + ", ".join(shown) + more)
     lines += [
         "",
-        f'👉 <b><a href="{BOOKING_URL}">OPEN BOOKING PAGE</a></b>',
+        f'👉 <b><a href="{html.escape(BOOKING_URL)}">OPEN BOOKING PAGE</a></b>',
         "Tick “issue of a residence permit” → set 1 → Continue to appointment selection",
         "",
-        BOOKING_URL,
+        html.escape(BOOKING_URL),
     ]
     return "\n".join(lines)
 
